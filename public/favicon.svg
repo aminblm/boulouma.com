@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#111110"/>
-  <text x="10" y="47" font-family="Georgia, 'Times New Roman', serif" font-size="46" fill="#faf9f6">b</text>
-  <circle cx="49" cy="43" r="5" fill="#c2410c"/>
+  <rect width="64" height="64" rx="10" fill="#070809"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" fill="none" stroke="#1e2420"/>
+  <text x="10" y="47" font-family="Consolas, 'Courier New', monospace" font-size="46" fill="#3dff8b">b</text>
+  <rect x="47" y="38" width="9" height="9" fill="#3dff8b"/>
 </svg>

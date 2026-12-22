@@ -1,6 +1,7 @@
 import { MoonIcon, SunIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { toggleTheme } from '@/lib/theme';
 
 /**
  * No React state: the `dark` class on <html> is the single source of truth,
@@ -8,28 +9,17 @@ import { Button } from '@/components/ui/button';
  * so there is nothing to hydrate and nothing to flash.
  */
 export default function ThemeToggle() {
-  function toggle() {
-    const root = document.documentElement;
-    const next = root.classList.contains('dark') ? 'light' : 'dark';
-    root.classList.toggle('dark', next === 'dark');
-
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // Private browsing: the toggle still works for this page view.
-    }
-  }
-
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={toggle}
+      onClick={() => toggleTheme()}
       aria-label="Toggle colour theme"
-      title="Toggle colour theme"
+      title="Toggle colour theme (t)"
+      className="size-8"
     >
-      <SunIcon className="dark:hidden" />
-      <MoonIcon className="hidden dark:block" />
+      <SunIcon className="size-4 dark:hidden" />
+      <MoonIcon className="hidden size-4 dark:block" />
     </Button>
   );
 }

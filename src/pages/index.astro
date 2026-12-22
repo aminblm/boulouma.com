@@ -13,66 +13,91 @@ const projects = (await getCollection('projects')).sort(
 
 const latest = posts.slice(0, 3);
 const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
+
+const GLYPHS: Record<string, string[]> = {
+  B: [' ____  ', '| __ ) ', '|  _ \\ ', '| |_) |', '|____/ '],
+  O: ['  ___  ', ' / _ \\ ', '| | | |', '| |_| |', ' \\___/ '],
+  U: [' _   _ ', '| | | |', '| | | |', '| |_| |', ' \\___/ '],
+  L: [' _     ', '| |    ', '| |    ', '| |___ ', '|_____|'],
+  M: [' __  __ ', '|  \\/  |', '| |\\/| |', '| |  | |', '|_|  |_|'],
+  A: ['  _    ', ' / \\   ', '/ _ \\  ', '/ ___ \\', '/_/   \\_\\'],
+};
+
+const wordmark = ['B', 'O', 'U', 'L', 'O', 'U', 'M', 'A'];
+const ascii = Array.from({ length: 5 }, (_, row) =>
+  wordmark.map((letter) => GLYPHS[letter][row]).join(''),
+).join('\n');
 ---
 
 <BaseLayout>
-  <section class="mx-auto max-w-5xl px-6 pt-20 pb-16 sm:pt-28">
-    <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted">
-      AI <span class="text-accent">·</span> Software <span class="text-accent">·</span> Design
-    </p>
+  <section class="relative overflow-hidden border-b border-border">
+    <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <h1 class="mt-6 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-      Field guides for building software that <span class="text-accent">thinks</span> — and
-      interfaces that don't make you think.
-    </h1>
+    <div class="relative mx-auto max-w-5xl px-6 pt-14 pb-14 sm:pt-20">
+      <pre
+        class="overflow-x-auto font-mono text-[0.45rem] leading-[1.15] text-accent sm:text-[0.6rem] md:text-xs"
+        aria-hidden="true">{ascii}</pre>
 
-    <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-      Long-form writing on building with AI, writing code that outlives its framework, and
-      designing pages that respect the reader.
-    </p>
+      <p class="mt-8 font-mono text-xs text-muted">
+        <span class="text-accent">$</span> whoami
+      </p>
 
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a
-        href="/writing"
-        class="inline-flex h-10 items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
-      >
-        Read the writing
-      </a>
-      <a
-        href="/about"
-        class="inline-flex h-10 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors hover:bg-accent-soft"
-      >
-        About
-      </a>
+      <h1 class="mt-3 max-w-3xl font-mono text-2xl leading-tight sm:text-4xl md:text-5xl">
+        <span class="type-line" style="--type-width: 59ch; --type-steps: 59"
+          >I build AI systems, ship software, and design interfaces.</span
+        >
+      </h1>
+
+      <p class="mt-6 max-w-xl leading-relaxed text-muted">
+        Long-form field guides on building with AI, writing code that outlives its framework,
+        and designing pages that respect the reader.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3 font-mono text-xs">
+        <a
+          href="/writing"
+          class="border border-accent bg-accent px-4 py-2 text-accent-contrast transition-opacity hover:opacity-90"
+        >
+          ./read-writing
+        </a>
+        <a
+          href="/about"
+          class="border border-border px-4 py-2 transition-colors hover:border-accent hover:text-accent"
+        >
+          ./about --me
+        </a>
+      </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-5xl px-6 pb-16" aria-labelledby="latest-writing">
-    <div class="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-      <h2 id="latest-writing" class="font-serif text-3xl">Latest writing</h2>
-      <a href="/writing" class="font-mono text-xs text-muted transition-colors hover:text-accent">
-        All writing →
-      </a>
+  <section class="mx-auto max-w-5xl px-6 py-12" aria-labelledby="latest-writing">
+    <div
+      class="flex items-baseline justify-between gap-4 border-b border-border pb-3 font-mono text-xs uppercase tracking-[0.14em]"
+    >
+      <h2 id="latest-writing" class="text-sm">
+        <span class="text-accent">##</span> latest writing
+      </h2>
+      <a href="/writing" class="text-muted transition-colors hover:text-accent">ls ./writing →</a>
     </div>
 
-    <div>
+    <div class="max-w-3xl">
       {latest.map((post) => <PostCard post={post} />)}
     </div>
   </section>
 
   {
     featuredProjects.length > 0 && (
-      <section class="mx-auto max-w-5xl px-6 pb-20" aria-labelledby="selected-projects">
-        <div class="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-          <h2 id="selected-projects" class="font-serif text-3xl">
-            Selected projects
+      <section class="mx-auto max-w-5xl px-6 pb-16" aria-labelledby="selected-projects">
+        <div class="flex items-baseline justify-between gap-4 border-b border-border pb-3 font-mono text-xs uppercase tracking-[0.14em]">
+          <h2 id="selected-projects" class="text-sm">
+            <span class="text-accent">##</span> selected projects
           </h2>
-          <a href="/projects" class="font-mono text-xs text-muted transition-colors hover:text-accent">
-            All projects →
+          <a href="/projects" class="text-muted transition-colors hover:text-accent">
+            ls ./projects →
           </a>
         </div>
 
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featuredProjects.map((project) => (
             <ProjectCard project={project} />
           ))}

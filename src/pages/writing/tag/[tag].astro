@@ -31,18 +31,21 @@ const posts = selectPosts(await getCollection('writing'), { isProd: true }).filt
   description={`Writing tagged ${tag.tag}.`}
   image="/og/writing.png"
 >
-  <div class="mx-auto max-w-5xl px-6 pt-16 pb-20">
-    <header class="max-w-2xl border-b border-border pb-10">
-      <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted">
-        <a href="/writing" class="transition-colors hover:text-accent">Writing</a> / Tag
+  <div class="mx-auto max-w-5xl px-6 pt-12 pb-16">
+    <header class="max-w-2xl border-b border-border pb-8">
+      <p class="font-mono text-xs text-muted">
+        <a href="/writing" class="transition-colors hover:text-accent">~/writing</a> / tag
       </p>
-      <h1 class="mt-4 font-serif text-5xl leading-[1.05] tracking-tight">{tag.tag}</h1>
-      <p class="mt-3 text-muted">
-        {tag.count} {tag.count === 1 ? 'post' : 'posts'} tagged {tag.tag}.
+      <h1 class="mt-3 font-mono text-3xl leading-tight tracking-tight sm:text-4xl">
+        <span class="text-accent">#</span>{tag.slug}
+      </h1>
+      <p class="mt-3 text-sm text-muted">
+        {tag.count}
+        {tag.count === 1 ? 'post' : 'posts'} tagged {tag.tag}.
       </p>
     </header>
 
-    <div class="mt-10 max-w-3xl">
+    <div class="mt-8 max-w-3xl">
       {posts.map((post) => <PostCard post={post} />)}
     </div>
   </div>

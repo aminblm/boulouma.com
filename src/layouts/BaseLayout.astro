@@ -3,7 +3,10 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/geist-sans/400.css';
 import '@fontsource/geist-sans/500.css';
 import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
 import '@/styles/global.css';
+
+import { ClientRouter } from 'astro:transitions';
 
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
@@ -44,8 +47,8 @@ const ogImage = new URL(image, Astro.site).href;
       title={SITE.title}
       href={new URL('/rss.xml', Astro.site).href}
     />
-    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f1e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070809" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content={type} />
@@ -62,18 +65,18 @@ const ogImage = new URL(image, Astro.site).href;
     <meta name="twitter:image" content={ogImage} />
 
     <script is:inline>
+      // Dark is the default identity; only an explicit "light" choice opts out.
       (function () {
         try {
           var stored = localStorage.getItem('theme');
-          var dark = stored
-            ? stored === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (dark) document.documentElement.classList.add('dark');
+          if (stored !== 'light') document.documentElement.classList.add('dark');
         } catch (error) {
-          /* No storage access: fall back to the light theme. */
+          document.documentElement.classList.add('dark');
         }
       })();
     </script>
+
+    <ClientRouter />
   </head>
 
   <body class="flex min-h-dvh flex-col">
