@@ -72,11 +72,14 @@ Projects live in `src/content/projects/` and use the schema in `src/content.conf
 
 ## Deploy
 
-Cloudflare Pages, connected to this repository:
+Cloudflare Workers (static assets) connected to this repository:
 
 - Build command: `npm run build`
-- Output directory: `dist`
+- Deploy command: `npx wrangler deploy`
+- Output directory: `dist` (declared in `wrangler.jsonc` under `assets.directory`)
 - Node version: pinned by `.node-version` (Node 24 LTS). Astro 7 requires Node >= 22.23.4.
+
+`wrangler.jsonc` deliberately declares assets only: the site is fully static, so no Worker script or Astro Cloudflare adapter is involved. Without that file, `wrangler deploy` auto-configures the Workers adapter, which prerenders routes inside a sandbox where build-time file reads (the OG image fonts) fail.
 
 `public/_headers` sets immutable caching for `/_astro/*` and baseline security headers.
 
