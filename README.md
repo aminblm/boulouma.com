@@ -76,7 +76,7 @@ Cloudflare Pages, connected to this repository:
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Node version: pinned by `.node-version` (set `NODE_VERSION=22.20.0` if the build image ignores it)
+- Node version: pinned by `.node-version` (Node 24 LTS). Astro 7 requires Node >= 22.23.4.
 
 `public/_headers` sets immutable caching for `/_astro/*` and baseline security headers.
 
