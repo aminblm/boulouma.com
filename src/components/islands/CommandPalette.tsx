@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { SearchIcon } from 'lucide-react';
+import { navigate } from 'astro:transitions/client';
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { fuzzyMatch, parseRecent } from '@/lib/palette';
@@ -13,7 +14,7 @@ export interface PaletteItem {
   hint?: string;
   group: string;
   href?: string;
-  action?: 'toggle-theme' | 'copy-email';
+  action?: 'toggle-theme' | 'copy-email' | 'print';
 }
 
 interface PaletteMatch {
@@ -214,7 +215,7 @@ export default function CommandPalette({ items, email }: Props) {
         if (target) {
           event.preventDefault();
           pendingG.current = 0;
-          window.location.assign(target);
+          navigate(target);
         }
       }
     }
@@ -257,6 +258,12 @@ export default function CommandPalette({ items, email }: Props) {
       return;
     }
 
+    if (item.action === 'print') {
+      // Let the dialog unmount before the print dialog snapshots the page.
+      window.setTimeout(() => window.print(), 150);
+      return;
+    }
+
     if (item.href?.startsWith('#')) {
       const target = document.getElementById(item.href.slice(1));
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -269,7 +276,8 @@ export default function CommandPalette({ items, email }: Props) {
     }
 
     if (item.href) {
-      window.location.assign(item.href);
+      if (item.href.startsWith('http')) window.location.assign(item.href);
+      else navigate(item.href);
     }
   }
 

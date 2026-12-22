@@ -76,6 +76,8 @@ MDX posts can use `<Callout type="note|warn|tip">`, `<Steps>`, and `<Figure>` wi
 
 Projects live in `src/content/projects/` and use the schema in `src/content.config.ts`.
 
+The resume lives at `/resume`, rendered from `src/data/cv.ts` plus the projects collection.
+
 ## Deploy
 
 Cloudflare Workers (static assets) connected to this repository:

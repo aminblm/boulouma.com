@@ -17,6 +17,10 @@ const pages: Record<string, OgPage> = {
   writing: { title: 'Writing', description: 'Guides, not hot takes.' },
   projects: { title: 'Projects', description: 'Things built, with notes on how and why.' },
   about: { title: 'About', description: 'Amin Boulouma — AI, software development, and design.' },
+  resume: {
+    title: 'Resume',
+    description: 'Backend, data engineering and full-stack work, with 9+ years of experience.',
+  },
 };
 
 for (const post of posts) {

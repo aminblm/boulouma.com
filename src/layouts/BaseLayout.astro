@@ -74,12 +74,29 @@ const ogImage = new URL(image, Astro.site).href;
 
     <script is:inline>
       // Dark is the default identity; only an explicit "light" choice opts out.
+      // View transitions keep the window but swap the page, so re-assert the
+      // class on both sides of the swap instead of trusting the DOM to survive.
       (function () {
-        try {
-          var stored = localStorage.getItem('theme');
-          if (stored !== 'light') document.documentElement.classList.add('dark');
-        } catch (error) {
-          document.documentElement.classList.add('dark');
+        function applyTheme(doc) {
+          try {
+            var stored = localStorage.getItem('theme');
+            if (stored === 'light') doc.documentElement.classList.remove('dark');
+            else doc.documentElement.classList.add('dark');
+          } catch (error) {
+            doc.documentElement.classList.add('dark');
+          }
+        }
+
+        applyTheme(document);
+
+        if (!window.__themeBound) {
+          window.__themeBound = true;
+          document.addEventListener('astro:before-swap', function (event) {
+            applyTheme(event.newDocument);
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applyTheme(document);
+          });
         }
       })();
     </script>

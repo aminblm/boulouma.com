@@ -23,3 +23,19 @@ _Avoid_: Category, topic, keyword
 **Draft**:
 A **Post** marked `draft: true`. Visible in local development, excluded from production builds, feeds, sitemap, and Open Graph generation.
 _Avoid_: Unpublished, WIP
+
+**Resume**:
+The single document at `/resume` collecting Amin's professional history: summary, current **Projects**, **Experience**, **Education**, **Skills**, publications, awards, and references. One canonical copy; About links to it instead of repeating it.
+_Avoid_: CV, curriculum vitae
+
+**Experience**:
+One role held at one company for one period, with a title, location, and the claims made about it. An Experience is not a **Project**: a Project is something built, an Experience is the job that built it.
+_Avoid_: Job, position, work item
+
+**Education**:
+One degree or diploma, its institution, location, and date.
+_Avoid_: School, study
+
+**Skill**:
+A named capability, grouped under a discipline (for example `FastAPI` under web technologies). Skills are listed, not ranked.
+_Avoid_: Technology, tool (when the item is a practice like TDD)

@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+
+import { Badge } from '@/components/ui/badge';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  AWARDS,
+  CONTACT,
+  EDUCATION,
+  EXPERIENCE,
+  PUBLICATIONS,
+  REFERENCES,
+  SKILLS,
+  SUMMARY,
+} from '@/data/cv';
+import { SITE } from '@/lib/site';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
+);
+
+const sections = [
+  { label: 'Summary', href: '#summary' },
+  { label: 'Current projects', href: '#projects' },
+  { label: 'Work experience', href: '#experience' },
+  { label: 'Education', href: '#education' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Publications', href: '#publications' },
+  { label: 'Awards', href: '#awards' },
+  { label: 'References', href: '#references' },
+];
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: CONTACT.name,
+  url: SITE.url,
+  email: `mailto:${SITE.email}`,
+  jobTitle: 'Software Engineer',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Casablanca',
+    addressCountry: 'MA',
+  },
+  sameAs: CONTACT.links.map((link) => link.href),
+  alumniOf: EDUCATION.filter(
+    (entry) => entry.degree.startsWith('M.') || entry.degree.startsWith('B. Sc'),
+  ).map((entry) => ({ '@type': 'CollegeOrUniversity', name: entry.institution })),
+  knowsAbout: [...new Set(SKILLS.flatMap((group) => group.items))],
+};
+
+const projectsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Current projects',
+  itemListElement: projects.map((project, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'SoftwareApplication',
+      name: project.data.title,
+      description: project.data.summary,
+      applicationCategory: 'DeveloperApplication',
+      url: new URL(`/projects/${project.id}`, SITE.url).href,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Resume"
+  description="Amin Boulouma — software engineer in Casablanca. Backend, data engineering and full-stack work, with 9+ years of experience."
+  image="/og/resume.png"
+  sections={sections}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(projectsJsonLd)} />
+
+  <div class="mx-auto max-w-5xl px-6 pt-12 pb-16">
+    <header class="max-w-3xl border-b border-border pb-8">
+      <p class="font-mono text-xs text-muted">
+        <span class="text-accent">$</span> cat ./resume.md
+      </p>
+      <h1 class="mt-3 font-mono text-3xl leading-tight tracking-tight sm:text-4xl">
+        Amin Boulouma<span class="text-accent">.</span>
+      </h1>
+      <ul
+        class="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted"
+      >
+        <li>{CONTACT.location}</li>
+        <li>
+          <a href={`mailto:${CONTACT.email}`} class="link-glow hover:text-accent">{CONTACT.email}</a>
+        </li>
+        {
+          CONTACT.links.map((link) => (
+            <li>
+              <a href={link.href} class="link-glow hover:text-accent" rel="noreferrer">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    <section id="summary" class="mt-10 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> summary
+      </h2>
+      <p class="mt-4 max-w-3xl leading-relaxed">{SUMMARY}</p>
+    </section>
+
+    <section id="projects" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> current projects
+      </h2>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+        {
+          projects.map((project) => (
+            <li
+              class="spotlight rounded-md border border-border bg-card p-4 transition-colors hover:border-accent/60"
+              data-spotlight
+            >
+              <div class="flex items-center justify-between font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                <span>{project.data.year}</span>
+                <span>{project.data.status}</span>
+              </div>
+              <h3 class="mt-1 font-mono text-base leading-tight">
+                <a href={`/projects/${project.id}`} class="transition-colors hover:text-accent">
+                  {project.data.title}
+                </a>
+              </h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{project.data.summary}</p>
+              {project.data.stack.length > 0 && (
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  {project.data.stack.map((item) => (
+                    <li>
+                      <Badge variant="outline">{item}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="experience" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> work experience
+      </h2>
+      <ol class="mt-6 space-y-9">
+        {
+          EXPERIENCE.map((job) => (
+            <li class="border-l border-border pl-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 class="font-mono text-lg leading-tight">{job.role}</h3>
+                <p class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                  {job.period}
+                </p>
+              </div>
+              <p class="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-accent">
+                {job.company} · {job.location}
+              </p>
+              <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-muted">
+                {job.bullets.map((bullet) => (
+                  <li class="flex gap-2">
+                    <span class="shrink-0 font-mono text-accent" aria-hidden="true">
+                      -
+                    </span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="education" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> education
+      </h2>
+      <ul class="mt-6 space-y-5">
+        {
+          EDUCATION.map((entry) => (
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-4">
+              <div>
+                <h3 class="font-mono text-base leading-tight">{entry.degree}</h3>
+                <p class="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                  {entry.institution} · {entry.location}
+                </p>
+                {entry.note && <p class="mt-1 text-sm text-muted">{entry.note}</p>}
+              </div>
+              <p class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                {entry.date}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="skills" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> skills
+      </h2>
+      <dl class="mt-6 grid gap-6 sm:grid-cols-2">
+        {
+          SKILLS.map((group) => (
+            <div>
+              <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-accent">
+                {group.group}
+              </dt>
+              <dd class="mt-2 flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <span class="rounded-sm border border-border px-2 py-0.5 font-mono text-[0.6875rem] text-muted">
+                    {item}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section id="publications" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> publications & academic distinctions
+      </h2>
+      <ul class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
+        {PUBLICATIONS.map((entry) => <li class="flex gap-2"><span class="font-mono text-accent">-</span><span>{entry}</span></li>)}
+      </ul>
+    </section>
+
+    <section id="awards" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> awards & hackathons
+      </h2>
+      <ul class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
+        {AWARDS.map((entry) => <li class="flex gap-2"><span class="font-mono text-accent">-</span><span>{entry}</span></li>)}
+      </ul>
+    </section>
+
+    <section id="references" class="mt-12 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+        <span class="text-gradient">##</span> references
+      </h2>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+        {
+          REFERENCES.map((reference) => (
+            <li class="border-l border-accent/50 pl-4">
+              <blockquote class="font-serif text-lg leading-snug text-foreground">
+                “{reference.quote}”
+              </blockquote>
+              <p class="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                {reference.name} · {reference.title}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
