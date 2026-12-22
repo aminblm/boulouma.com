@@ -14,7 +14,10 @@ const { post } = Astro.props;
 const minutes = readingTime(post.body ?? '');
 ---
 
-<article class="group border-b border-border py-7">
+<article
+  class="spotlight group border-b border-border py-7 transition-colors hover:border-accent/40"
+  data-spotlight
+>
   <div
     class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted"
   >
@@ -25,7 +28,11 @@ const minutes = readingTime(post.body ?? '');
   </div>
 
   <h3 class="mt-2 font-mono text-xl leading-snug tracking-tight sm:text-2xl">
-    <a href={`/writing/${post.id}`} class="transition-colors hover:text-accent">
+    <a
+      href={`/writing/${post.id}`}
+      class="transition-colors group-hover:text-accent"
+      transition:name={`post-title-${post.id}`}
+    >
       <span class="text-muted group-hover:text-accent">→ </span>{post.data.title}
     </a>
   </h3>

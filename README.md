@@ -2,16 +2,16 @@
 
 Personal site of Amin Boulouma — writing and project notes on AI, software development, and design.
 
-Static site built with [Astro](https://astro.build) and React islands, styled with Tailwind CSS v4 and shadcn/ui components. Deployed to Cloudflare Pages.
+Static site built with [Astro](https://astro.build) and React islands, styled with Tailwind CSS v4 and shadcn/ui components. Deployed to Cloudflare Workers as static assets.
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
 | Generator | Astro 7 (static output) |
-| Interactivity | React 19 islands (theme toggle, mobile nav, table of contents) |
+| Interactivity | React 19 islands (theme toggle, mobile nav, command palette, table of contents) |
 | Styling | Tailwind CSS v4 with CSS-variable theme tokens |
-| Components | shadcn/ui (Button, Badge, Card, Separator, Sheet, Collapsible) |
+| Components | shadcn/ui (Button, Badge, Card, Dialog, Separator, Sheet, Collapsible) |
 | Content | Astro content collections — Markdown and MDX with Zod schemas |
 | Type | Instrument Serif, Geist Sans, Geist Mono (self-hosted via Fontsource) |
 | OG images | `astro-og-canvas`, generated at build time |
@@ -46,6 +46,12 @@ src/
 ├── styles/global.css # Tailwind entry + theme tokens + prose styles
 └── content.config.ts # Collection schemas
 ```
+
+## Design
+
+Dark-first, mono chrome, violet→cyan spectrum. Body prose stays in a legible sans; UI, headings and metadata are monospace. Violet means model, cyan means tooling/data, lime means an agent is alive, amber and rose are warnings and errors.
+
+Overengineered on purpose, but only where it earns its keep: `⌘K`/`/` command palette (fuzzy search, recents, in-page sections), `?` shortcut sheet, `g h/w/p/a` route sequences, `t` theme toggle, shared-element view transitions, cursor spotlight on cards, scroll-driven reveals where the browser supports them, reading progress, and a language tab on code blocks. Every animation is disabled under `prefers-reduced-motion`.
 
 ## Content
 
@@ -87,3 +93,4 @@ Cloudflare Workers (static assets) connected to this repository:
 
 - [GLOSSARY.md](./GLOSSARY.md) — content vocabulary
 - [docs/adr/0001-astro-islands-over-next-export.md](./docs/adr/0001-astro-islands-over-next-export.md) — why Astro rather than Next static export
+- [docs/adr/0002-agent-terminal-identity.md](./docs/adr/0002-agent-terminal-identity.md) — the spectrum palette, mono chrome, and dark-first identity

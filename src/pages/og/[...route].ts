@@ -38,15 +38,15 @@ export const { getStaticPaths, GET } = await OGImageRoute({
   getImageOptions: (_path, page) => ({
     title: page.title,
     description: page.description,
-    bgGradient: [[7, 8, 9]],
-    border: { color: [61, 255, 139], width: 12, side: 'inline-start' },
+    bgGradient: [[6, 6, 10]],
+    border: { color: [139, 92, 246], width: 12, side: 'inline-start' },
     padding: 76,
     fonts: ['./src/assets/fonts/InstrumentSerif-Regular.ttf'],
     font: {
-      title: { families: ['Instrument Serif'], color: [216, 224, 218], size: 66, weight: 'Normal' },
+      title: { families: ['Instrument Serif'], color: [230, 227, 240], size: 66, weight: 'Normal' },
       description: {
         families: ['Instrument Serif'],
-        color: [124, 138, 128],
+        color: [139, 135, 163],
         size: 34,
         weight: 'Normal',
       },

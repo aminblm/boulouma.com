@@ -17,7 +17,8 @@ const statusLabel = {
 ---
 
 <article
-  class="group flex h-full flex-col rounded-md border border-border bg-card p-5 transition-colors hover:border-accent/60"
+  class="spotlight group flex h-full flex-col rounded-md border border-border bg-card p-5 transition-colors hover:border-accent/60"
+  data-spotlight
 >
   <div
     class="flex items-center justify-between font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted"
@@ -34,7 +35,11 @@ const statusLabel = {
   </div>
 
   <h3 class="mt-2 font-mono text-lg leading-tight">
-    <a href={`/projects/${project.id}`} class="transition-colors group-hover:text-accent">
+    <a
+      href={`/projects/${project.id}`}
+      class="transition-colors group-hover:text-accent"
+      transition:name={`project-title-${project.id}`}
+    >
       {project.data.title}
     </a>
   </h3>

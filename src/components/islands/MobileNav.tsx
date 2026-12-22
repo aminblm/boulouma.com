@@ -34,7 +34,7 @@ export default function MobileNav({ links }: MobileNavProps) {
             <SheetClose asChild key={link.href}>
               <a
                 href={link.href}
-                className="border-b border-border py-3 font-serif text-2xl transition-colors hover:text-accent"
+                className="border-b border-border py-3 font-mono text-xl transition-colors hover:text-accent"
               >
                 {link.label}
               </a>

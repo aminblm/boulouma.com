@@ -12,11 +12,18 @@ import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import { SITE } from '@/lib/site';
 
+interface SectionLink {
+  label: string;
+  href: string;
+}
+
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   type?: 'website' | 'article';
+  /** In-page anchors offered by the command palette, e.g. a post's headings. */
+  sections?: SectionLink[];
 }
 
 const {
@@ -24,6 +31,7 @@ const {
   description = SITE.description,
   image = '/og/home.png',
   type = 'website',
+  sections = [],
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
@@ -47,8 +55,8 @@ const ogImage = new URL(image, Astro.site).href;
       title={SITE.title}
       href={new URL('/rss.xml', Astro.site).href}
     />
-    <meta name="theme-color" content="#f4f1e7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#070809" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06060a" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content={type} />
@@ -87,12 +95,38 @@ const ogImage = new URL(image, Astro.site).href;
       Skip to content
     </a>
 
-    <Header />
+    <Header sections={sections} />
 
     <main id="main" class="flex-1">
       <slot />
     </main>
 
     <Footer />
+
+    <script>
+      // Card spotlight: one pointer listener per element, rebound after each
+      // view transition. Skipped for touch and reduced-motion users.
+      function bindSpotlights() {
+        if (
+          !window.matchMedia('(hover: hover)').matches ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          return;
+        }
+
+        for (const element of document.querySelectorAll<HTMLElement>('[data-spotlight]')) {
+          if (element.dataset.spotlightBound) continue;
+          element.dataset.spotlightBound = 'true';
+
+          element.addEventListener('pointermove', (event) => {
+            const rect = element.getBoundingClientRect();
+            element.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+            element.style.setProperty('--my', `${event.clientY - rect.top}px`);
+          });
+        }
+      }
+
+      document.addEventListener('astro:page-load', bindSpotlights);
+    </script>
   </body>
 </html>
