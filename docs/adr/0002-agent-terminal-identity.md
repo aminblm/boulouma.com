@@ -13,7 +13,7 @@ This is the third visual direction the site has had: an editorial serif look, th
 
 ## Consequences
 
-- Semantic tokens (accent, accent-2, success, warn, danger) are the only colours components may use; the raw palette lives in one place.
+- Semantic tokens (accent, accent-2, success, warn, danger) are the only colours components may use; the raw palette lives in `global.css` and is mirrored only where CSS variables cannot reach (the canvas OG images and the static favicon).
 - The signature gradient appears on markers, hairlines, hover glow and generated images, so the identity is consistent without decorating every surface.
 - Atmosphere is CSS-only: aurora, dot grid, scanlines, grain, clip-based typing, scroll-driven reveal where supported. Every effect is disabled under `prefers-reduced-motion`.
 - Interactions that hide behind JavaScript are limited to the command palette, card spotlight and reading progress; navigation, theme and copy buttons all remain usable without the palette.

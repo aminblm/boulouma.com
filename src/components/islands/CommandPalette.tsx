@@ -3,6 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { SearchIcon } from 'lucide-react';
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { fuzzyMatch, parseRecent } from '@/lib/palette';
 import { toggleTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +14,12 @@ export interface PaletteItem {
   group: string;
   href?: string;
   action?: 'toggle-theme' | 'copy-email';
+}
+
+interface PaletteMatch {
+  item: PaletteItem;
+  indices: number[];
+  score: number;
 }
 
 interface Props {
@@ -36,41 +43,6 @@ const SHORTCUTS = [
   ['t', 'Toggle the colour theme'],
   ['esc', 'Close a dialog'],
 ];
-
-function readRecent(): string[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
-    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Subsequence match. Returns the matched character indices and a crude score. */
-function fuzzy(text: string, query: string): { indices: number[]; score: number } | null {
-  const haystack = text.toLowerCase();
-  const needle = query.toLowerCase();
-  const indices: number[] = [];
-
-  let from = 0;
-  for (const char of needle) {
-    const found = haystack.indexOf(char, from);
-    if (found === -1) return null;
-    indices.push(found);
-    from = found + 1;
-  }
-
-  let score = 0;
-  for (let index = 1; index < indices.length; index += 1) {
-    score += indices[index] === indices[index - 1] + 1 ? 3 : 1;
-  }
-
-  // Earlier matches and tighter spans rank higher.
-  score += Math.max(0, 10 - (indices[indices.length - 1] - indices[0]));
-  score -= indices[0] ?? 0;
-
-  return { indices, score };
-}
 
 function Highlight({ text, indices }: { text: string; indices: number[] }) {
   if (indices.length === 0) return <>{text}</>;
@@ -102,51 +74,50 @@ export default function CommandPalette({ items, email }: Props) {
   const pendingG = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const results = useMemo(() => {
+  const results = useMemo<PaletteMatch[]>(() => {
     const q = query.trim();
 
     if (!q) {
       const recent = recentIds
         .map((id) => items.find((item) => item.id === id))
         .filter((item): item is PaletteItem => item !== undefined)
-        .map((item) => ({ item, indices: [] as number[] }));
+        .map((item) => ({ item: { ...item, group: 'Recent' }, indices: [], score: 0 }));
 
       const rest = items
         .filter((item) => !recentIds.includes(item.id))
-        .map((item) => ({ item, indices: [] as number[] }));
+        .map((item) => ({ item, indices: [], score: 0 }));
 
       return [...recent, ...rest];
     }
 
     return items
-      .map((item) => {
-        const labelMatch = fuzzy(item.label, q);
+      .map((item): PaletteMatch | null => {
+        const labelMatch = fuzzyMatch(item.label, q);
         if (labelMatch) {
           return { item, indices: labelMatch.indices, score: labelMatch.score + 10 };
         }
 
-        const hintMatch = item.hint ? fuzzy(item.hint, q) : null;
+        const hintMatch = item.hint ? fuzzyMatch(item.hint, q) : null;
         if (hintMatch) {
-          return { item, indices: [] as number[], score: hintMatch.score };
+          return { item, indices: [], score: hintMatch.score };
+        }
+
+        const groupMatch = fuzzyMatch(item.group, q);
+        if (groupMatch) {
+          return { item, indices: [], score: groupMatch.score - 10 };
         }
 
         return null;
       })
-      .filter((entry): entry is { item: PaletteItem; indices: number[]; score: number } => entry !== null)
+      .filter((entry): entry is PaletteMatch => entry !== null)
       .sort((a, b) => b.score - a.score);
   }, [items, query, recentIds]);
-
-  const ordered = useMemo(() => results.map((entry) => entry.item), [results]);
-  const indicesById = useMemo(
-    () => new Map(results.map((entry) => [entry.item.id, entry.indices])),
-    [results],
-  );
 
   const grouped = useMemo(() => {
     if (query.trim()) return null;
 
     const map = new Map<string, PaletteItem[]>();
-    for (const item of ordered) {
+    for (const { item } of results) {
       const list = map.get(item.group) ?? [];
       list.push(item);
       map.set(item.group, list);
@@ -155,13 +126,27 @@ export default function CommandPalette({ items, email }: Props) {
     return [...map.entries()].sort(
       (a, b) => GROUP_ORDER.indexOf(a[0]) - GROUP_ORDER.indexOf(b[0]),
     );
-  }, [ordered, query]);
+  }, [results, query]);
+
+  // Keyboard order must match what is on screen, which is the grouped list.
+  const ordered = useMemo(
+    () =>
+      grouped
+        ? grouped.flatMap(([, groupItems]) => groupItems)
+        : results.map((entry) => entry.item),
+    [grouped, results],
+  );
+
+  const indicesById = useMemo(
+    () => new Map(results.map((entry) => [entry.item.id, entry.indices])),
+    [results],
+  );
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setActive(0);
-      setRecentIds(readRecent());
+      setRecentIds(parseRecent(localStorage.getItem(RECENT_KEY), RECENT_LIMIT));
     }
   }, [open]);
 
@@ -239,7 +224,12 @@ export default function CommandPalette({ items, email }: Props) {
   }, [open, keysOpen]);
 
   function remember(id: string) {
-    const next = [id, ...readRecent().filter((value) => value !== id)].slice(0, RECENT_LIMIT);
+    const next = [
+      id,
+      ...parseRecent(localStorage.getItem(RECENT_KEY), RECENT_LIMIT).filter(
+        (value) => value !== id,
+      ),
+    ].slice(0, RECENT_LIMIT);
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(next));
     } catch {
@@ -268,9 +258,13 @@ export default function CommandPalette({ items, email }: Props) {
     }
 
     if (item.href?.startsWith('#')) {
-      document
-        .querySelector(item.href)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const target = document.getElementById(item.href.slice(1));
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      target?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
       return;
     }
 

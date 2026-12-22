@@ -20,9 +20,9 @@ const buildStamp = new Date().toISOString().slice(0, 10);
     <span class="hidden md:inline">press <kbd class="kbd">?</kbd> for keys</span>
 
     <nav class="flex items-center gap-4" aria-label="Elsewhere">
-      <a href={`mailto:${SITE.email}`} class="transition-colors hover:text-accent">mail</a>
-      <a href={SITE.github} class="transition-colors hover:text-accent">github</a>
-      <a href="/rss.xml" class="transition-colors hover:text-accent">rss</a>
+      <a href={`mailto:${SITE.email}`} class="link-glow hover:text-accent">mail</a>
+      <a href={SITE.github} class="link-glow hover:text-accent">github</a>
+      <a href="/rss.xml" class="link-glow hover:text-accent">rss</a>
     </nav>
 
     <span>© {year} {SITE.author}</span>

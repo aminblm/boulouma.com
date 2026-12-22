@@ -177,12 +177,17 @@ const jsonLd = {
   </div>
 
   <script>
+    interface ProgressState {
+      handler: (() => void) | null;
+    }
+
     function initPost() {
       // Reading progress. One scroll listener per document: a view transition
       // swaps the page content but not the window.
-      const state = ((window as any).__postProgress ??= { handler: null as (() => void) | null });
+      const host = window as unknown as { __postProgress?: ProgressState };
+      const progressState = (host.__postProgress ??= { handler: null });
 
-      if (state.handler) window.removeEventListener('scroll', state.handler);
+      if (progressState.handler) window.removeEventListener('scroll', progressState.handler);
 
       const update = () => {
         const progress = document.getElementById('reading-progress');
@@ -198,7 +203,7 @@ const jsonLd = {
         if (percent) percent.textContent = `${Math.round(clamped * 100)}%`;
       };
 
-      state.handler = update;
+      progressState.handler = update;
       update();
       window.addEventListener('scroll', update, { passive: true });
 
