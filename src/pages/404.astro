@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" description="This page does not exist.">
+  <section class="mx-auto flex max-w-5xl flex-col items-start px-6 pt-24 pb-32">
+    <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-accent">404</p>
+    <h1 class="mt-4 max-w-2xl font-serif text-5xl leading-[1.05] tracking-tight">
+      This page was never written.
+    </h1>
+    <p class="mt-4 max-w-lg text-lg text-muted">
+      The link is broken, the post moved, or the URL had a typo. The writing is still where it
+      should be.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex h-10 items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
+      >
+        Back home
+      </a>
+      <a
+        href="/writing"
+        class="inline-flex h-10 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors hover:bg-accent-soft"
+      >
+        Read the writing
+      </a>
+    </div>
+  </section>
+</BaseLayout>

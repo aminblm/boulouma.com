@@ -1,0 +1,37 @@
+---
+title: "boulouma.com"
+summary: "This site: a static, editorial personal site built with Astro, a few React islands, Tailwind CSS v4, and shadcn/ui."
+year: 2026
+stack: ["Astro", "React", "Tailwind CSS", "shadcn/ui", "TypeScript"]
+status: "shipped"
+repo: "https://github.com/aminblm/boulouma.com"
+featured: true
+order: 0
+lang: en
+---
+
+A personal site for writing about AI, software development, and design. It is deliberately
+static: content lives in Markdown and MDX under version control, pages are rendered to HTML
+at build time, and JavaScript is shipped only where a page genuinely needs it.
+
+## The shape
+
+- **Astro** renders the routes and validates every post and project against a schema at
+  build time.
+- **React islands** cover the four interactive pieces: theme toggle, mobile navigation
+  sheet, table of contents, and a copy button on code blocks.
+- **shadcn/ui** components (Button, Badge, Card, Sheet, Collapsible, Separator) are
+  re-tokened onto the paper-and-ember palette so they read as part of the design rather
+  than the default theme.
+- **Instrument Serif**, **Geist Sans**, and **Geist Mono** are self-hosted through
+  Fontsource — no third-party font requests, no layout shift.
+- Open Graph images are generated at build time from each entry's title and description.
+
+## Why this shape
+
+Every extra runtime is something that needs patching. A site that is HTML and a CDN has
+nothing to patch. The trade-off is accepted in exactly one place: interactivity is written
+as isolated React components rather than a client-side app, so the parts that need state
+can have it without making the reader download a framework to read a paragraph.
+
+The full reasoning is in [Ship a Site in a Weekend, Keep It for Years](/writing/ship-a-site-in-a-weekend).

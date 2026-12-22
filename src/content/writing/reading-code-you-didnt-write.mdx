@@ -1,0 +1,93 @@
+---
+title: "Reading Code You Didn't Write"
+subtitle: "A method for understanding an unfamiliar codebase in an afternoon instead of a month."
+description: "How to get oriented in someone else's code: trace one request end to end, follow data instead of files, write a glossary, and make the system fail on purpose so you can watch it recover."
+publishedAt: 2026-11-05
+tags: ["Tooling", "Workflow"]
+featured: false
+lang: en
+---
+
+Every engineer eventually inherits a codebase they did not write, with no handover, and a
+task due on Friday. The instinct is to start reading files from the top of the tree. That is
+also the slowest way to learn anything, because a file list tells you how the authors
+organized their thoughts, not how the system works.
+
+Here is a method that gets you to a working mental model faster.
+
+## Files lie, data doesn't
+
+Directories are an organizational choice. Data flow is a fact. A module named `utils` says
+nothing; a value that starts in a form, gets validated, is written to a table, and comes
+back out in an email is a truth you can follow from beginning to end.
+
+So stop exploring the tree. Pick one real operation the product performs, and follow its
+data all the way through.
+
+## Trace one request end to end
+
+Choose the simplest read path, not the most important one: "show a user's profile" beats
+"process a payment" for your first trace, because the failure modes are fewer and you'll
+recognize the shape when you get to the hard one.
+
+<Steps title="The first trace">
+
+1. Find the entry point. For a web app: the route handler. For a CLI: the command
+   definition. For a library: the public function the README leads with.
+2. Follow the call chain downward, and the data with it. Write down each hop as a line:
+   `route → loadProfile(id) → db.users.findOne → serialize → template`. Not the file names —
+   the hops.
+3. When you hit a boundary you don't recognize — an SDK, an internal package, a database
+   call — stop and note the input and output shape. You don't need its internals yet.
+4. When you reach the end (HTML, JSON, a row, a file), you now have a spine. Everything you
+   learn afterwards attaches to that spine.
+
+</Steps>
+
+This takes an hour. It replaces a week of hovering over files.
+
+## Write a glossary before a map
+
+Every project has vocabulary it invented — names for things that mean something specific
+here and something different in the last codebase you worked in. You will keep misreading
+code until you know what those words mean to the people who wrote it.
+
+Keep a scratch list: term, where you first saw it, what you think it means. Every time a
+name surprises you, add it. Within a day the list is a glossary, and the glossary is the
+fastest way to onboard the next person too.
+
+<Callout type="tip">
+  If a term in the codebase conflicts with a term you're bringing in from outside, trust the
+  codebase's meaning while you're reading and resolve the conflict later, on purpose. Silent
+  redefinition is how misunderstandings become bugs.
+</Callout>
+
+## Find the seams
+
+Code that can be tested without running the whole system has a seam. Look for the places
+where a slow or external dependency gets passed in: a client object, a repository interface,
+a function parameter that's a callback.
+
+Seams tell you two things. They show you the places the original authors expected to change.
+And they show you where *you* can safely make a change without understanding the entire
+system, because the seam is a boundary the code already respects.
+
+## Make it fail on purpose
+
+Reading tells you what code is supposed to do. Running it tells you what it actually does.
+
+Once you have the spine, break it at one point — throw in a handler, return a wrong value,
+comment out a line — and follow the failure. You'll learn which error handling is real,
+which logs are trustworthy, how failures surface to the user, and which tests catch what.
+Then revert your change and keep the notes.
+
+Finally, run the existing tests and read one of them that exercises your spine. A test is
+the most honest documentation a codebase has: it states, in executable form, what somebody
+believed to be true.
+
+## What you're aiming for
+
+Not total understanding — nobody has that, including the people who wrote it. You're aiming
+for a mental model of one real path through the system, its vocabulary, and where it bends
+safely. That is enough to make a first change, review someone else's, or ask a question that
+the current maintainers can actually answer.

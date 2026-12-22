@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boulouma.com/sitemap-index.xml

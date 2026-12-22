@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import Callout from '@/components/mdx/Callout.astro';
+import Figure from '@/components/mdx/Figure.astro';
+import Steps from '@/components/mdx/Steps.astro';
+import PostLayout from '@/layouts/PostLayout.astro';
+import { selectPosts } from '@/lib/posts';
+
+export async function getStaticPaths() {
+  const posts = selectPosts(await getCollection('writing'), { isProd: true });
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+const all = selectPosts(await getCollection('writing'), { isProd: true });
+const index = all.findIndex((entry) => entry.id === post.id);
+const newer = index > 0 ? all[index - 1] : undefined;
+const older = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+
+const { Content, headings } = await render(post);
+---
+
+<PostLayout post={post} body={post.body ?? ''} headings={headings} newer={newer} older={older}>
+  <Content components={{ Callout, Steps, Figure }} />
+</PostLayout>

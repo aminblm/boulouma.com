@@ -1,0 +1,128 @@
+---
+title: "Evaluating AI Output Without a Test Suite"
+subtitle: "You don't need a framework to know whether your prompt got better or worse."
+description: "A practical system for evaluating LLM features by hand: build a golden set, score with a rubric, compare old against new, and track regressions in a notebook."
+publishedAt: 2026-12-15
+tags: ["AI", "Evaluation", "Workflow"]
+featured: false
+lang: en
+---
+
+The demo works. You tweak the prompt to make one bad case better, deploy, and two days later
+someone tells you it "feels worse." You have no idea which change did it, and you have no
+test suite because how would you even write one for a model that says something different
+every time?
+
+Every team hits this wall somewhere between prototype and product. The answer is not a
+sophisticated eval framework. The answer is a small, boring set of examples you check by
+hand before every prompt change, and a notebook that records what happened.
+
+## Why unit tests don't fit
+
+A unit test asserts an exact output. An LLM feature rarely has one: the same question has
+several correct answers, all worded differently. You can assert that the output is valid
+JSON, or that it contains a citation, or that it refuses a disallowed request — and you should
+assert those — but "is this answer good?" is a judgment call, and judgment is what you are
+trying to capture.
+
+<Callout type="note">
+  This is not an argument against tests. Validate structure with tests. Evaluate *quality* with
+  a rubric and a person. The two cover different failure modes and you need both.
+</Callout>
+
+## Build a golden set first
+
+Before touching the prompt again, freeze a set of real inputs and the answers you'd be happy
+with. Thirty is enough to start. The goal is coverage of the ways it actually fails, not
+statistical respectability.
+
+<Steps title="Assembling the golden set">
+
+1. Collect 30 real inputs from logs, support tickets, or your own usage. Include the ugly
+   ones: vague requests, missing context, two questions in one message, a request in the
+   wrong language.
+2. For each input, write two or three sentences describing what a good answer must do. Not
+   the exact wording — the properties. "Names the two relevant files, admits uncertainty
+   about the third, suggests one next step."
+3. Mark which of the 30 are must-not-fail cases. These are the ones that would embarrass
+   you if they broke in public.
+4. Commit the set to the repository next to the prompt. A prompt change and its evaluation
+   inputs are one unit of work.
+
+</Steps>
+
+A golden set is not permanent. When a real failure happens in production, add it. When two
+examples test the same thing, delete one. It should grow slowly and only for a reason.
+
+## Three ways to score, in order of effort
+
+| Method | How it works | Best for |
+| --- | --- | --- |
+| Pass / fail on properties | Check the output against a short rubric: cites a source, stays under 150 words, refuses when it should | Structural requirements, safety, format |
+| Rubric score | Rate each output 1–5 per criterion, average the criteria | Tracking gradual improvement across prompt versions |
+| Pairwise comparison | Show the old and new output side by side, pick the better one | Deciding between two prompts when absolute scores are noisy |
+
+Pairwise comparison is the most reliable signal a human can give you, because people are bad
+at absolute scoring and good at "which of these two is better." If you only do one thing,
+do this one.
+
+## Run it like a test suite
+
+You don't need tooling to start. A script that loops over the golden set, calls your model,
+and writes a markdown table of inputs and outputs is enough:
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+
+const golden = JSON.parse(await readFile('evals/golden.json', 'utf8'));
+const rows = [];
+
+for (const example of golden) {
+  const output = await runYourFeature(example.input);
+  rows.push({ id: example.id, input: example.input, output });
+}
+
+const table = [
+  '| id | input | output |',
+  '| --- | --- | --- |',
+  ...rows.map((r) => `| ${r.id} | ${escapeCell(r.input)} | ${escapeCell(r.output)} |`),
+].join('\n');
+
+await writeFile('evals/latest.md', table);
+```
+
+Open the output file, score it against the rubric, and write the total at the top. That
+number is your baseline.
+
+## Keep a regression notebook
+
+The value comes from repetition. Every time you change the prompt, the model, or a retrieval
+step, run the golden set and append one row to a results file:
+
+```md
+| Date       | Change                       | Score | Must-not-fail broken |
+| ---------- | ---------------------------- | ----- | -------------------- |
+| 2026-12-02 | baseline                     | 3.8   | 0                    |
+| 2026-12-09 | "cite sources" instruction   | 4.1   | 0                    |
+| 2026-12-11 | shorter system prompt        | 3.6   | 1                    |
+```
+
+Three runs in, you will see the thing that a proper framework would have told you too late:
+which categories of change reliably help, and which ones feel like improvements but trade
+away cases you marked as critical.
+
+<Callout type="warn">
+  A score that goes up while cost, latency, or refusal rate also goes up is not an improvement.
+  Write those columns down next to the score before you celebrate.
+</Callout>
+
+## What to ignore
+
+Leaderboards and public benchmarks tell you how a base model does on someone else's tasks.
+Your product is not someone else's tasks. A model that ranks lower on a leaderboard but scores
+higher on your 30 inputs is the better model for you — and the only way to know is to run
+your 30 inputs.
+
+The whole system above takes an afternoon to set up and about twenty minutes per prompt
+change to run. That is the entire investment. Compared with shipping blind, it is the best
+trade in AI engineering.

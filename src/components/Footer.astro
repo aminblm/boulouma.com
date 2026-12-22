@@ -1,0 +1,25 @@
+---
+import { SITE } from '@/lib/site';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t border-border">
+  <div class="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <p class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted">Get in touch</p>
+      <a
+        href={`mailto:${SITE.email}`}
+        class="font-serif text-2xl text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+      >
+        {SITE.email}
+      </a>
+    </div>
+
+    <nav class="flex items-center gap-5 font-mono text-xs text-muted" aria-label="Elsewhere">
+      <a class="transition-colors hover:text-foreground" href={SITE.github}>GitHub</a>
+      <a class="transition-colors hover:text-foreground" href="/rss.xml">RSS</a>
+      <span>© {year} {SITE.author}</span>
+    </nav>
+  </div>
+</footer>

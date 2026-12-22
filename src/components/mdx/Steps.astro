@@ -1,0 +1,10 @@
+---
+interface Props {
+  title?: string;
+}
+---
+
+<div class="steps not-prose">
+  {Astro.props.title && <p class="steps-title">{Astro.props.title}</p>}
+  <slot />
+</div>

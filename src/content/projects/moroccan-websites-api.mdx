@@ -1,0 +1,31 @@
+---
+title: "Moroccan Websites API"
+summary: "An API that crawls Moroccan (.ma) websites, indexes their content, and serves it through a search endpoint."
+year: 2025
+stack: ["Node.js", "Express", "Puppeteer", "MongoDB"]
+status: "shipped"
+featured: true
+order: 2
+lang: en
+---
+
+A small service built to answer a simple question: what is actually on the Moroccan web?
+The Moroccan Websites API crawls `.ma` domains, extracts and normalizes page content into a
+searchable store, and exposes the results through a search endpoint.
+
+## The shape
+
+- **Crawling** is handled with headless Chromium through Puppeteer, so pages that render
+  their content client-side are indexed the same as server-rendered ones.
+- **Storage** is MongoDB, with extracted documents kept close to their source shape so new
+  fields can be added without a migration.
+- **Serving** is an Express API with rate limiting and security headers baked in from the
+  start rather than bolted on after the first abuse.
+- **Operation** is a single Node process, which keeps the deployment story to one command
+  and one environment file.
+
+## What I'd do differently
+
+Crawl politeness should be a first-class scheduling concern from day one — per-domain
+delays and back-off belong in the crawler's core loop, not in configuration that is easy to
+forget when adding a new seed list.

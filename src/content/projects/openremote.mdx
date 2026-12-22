@@ -1,0 +1,36 @@
+---
+title: "OpenRemote"
+summary: "An open-source, self-hostable job board for remote work: a contract-first REST API, a React web app, and first-party analytics."
+year: 2026
+stack: ["TypeScript", "Express", "PostgreSQL", "React", "OpenAPI"]
+status: "in-progress"
+repo: "https://github.com/aminblm/openremote"
+featured: true
+order: 1
+lang: en
+---
+
+OpenRemote is an open-source, self-hostable alternative to closed job boards, aimed at
+companies that hire remotely. It is a documented REST API plus a same-origin web app:
+companies publish remote-eligible jobs, manage members and applicants, and read first-party
+analytics; candidates search and filter jobs, save them, keep a profile, and apply either on
+the platform or through each job's external apply target. Admins moderate reports and users.
+
+## The shape
+
+- **Spec-first contract.** An OpenAPI 3.1 document is the source of truth, and test
+  responses are validated against it — so the contract cannot quietly drift from the code.
+- **One deployable.** The Express API serves the React/Vite single-page app from the same
+  origin, with Postgres alongside it. `docker compose up --build` brings the whole thing up,
+  migrations included.
+- **Self-hosting as a first-class path.** Docker image, Compose file, and deployment
+  configs for Fly.io and Railway ship in the repository. Environment-based configuration
+  everywhere; no vendor services required.
+- **Decisions written down.** Domain glossary and ADRs live next to the code, covering the
+  web app boundary, the application model, and mandatory email OTP on sign-up and login.
+
+## What I'd do differently
+
+The API surface grew before the web app had settled which operations it actually needed.
+Driving the next round from the candidate and company flows — then cutting endpoints no
+flow calls — would have kept the contract smaller without losing any capability.

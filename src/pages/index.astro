@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+
+import PostCard from '@/components/PostCard.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { selectPosts } from '@/lib/posts';
+
+const posts = selectPosts(await getCollection('writing'), { isProd: import.meta.env.PROD });
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
+);
+
+const latest = posts.slice(0, 3);
+const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="mx-auto max-w-5xl px-6 pt-20 pb-16 sm:pt-28">
+    <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted">
+      AI <span class="text-accent">·</span> Software <span class="text-accent">·</span> Design
+    </p>
+
+    <h1 class="mt-6 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+      Field guides for building software that <span class="text-accent">thinks</span> — and
+      interfaces that don't make you think.
+    </h1>
+
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+      Long-form writing on building with AI, writing code that outlives its framework, and
+      designing pages that respect the reader.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/writing"
+        class="inline-flex h-10 items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
+      >
+        Read the writing
+      </a>
+      <a
+        href="/about"
+        class="inline-flex h-10 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors hover:bg-accent-soft"
+      >
+        About
+      </a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-6 pb-16" aria-labelledby="latest-writing">
+    <div class="flex items-baseline justify-between gap-4 border-b border-border pb-4">
+      <h2 id="latest-writing" class="font-serif text-3xl">Latest writing</h2>
+      <a href="/writing" class="font-mono text-xs text-muted transition-colors hover:text-accent">
+        All writing →
+      </a>
+    </div>
+
+    <div>
+      {latest.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+
+  {
+    featuredProjects.length > 0 && (
+      <section class="mx-auto max-w-5xl px-6 pb-20" aria-labelledby="selected-projects">
+        <div class="flex items-baseline justify-between gap-4 border-b border-border pb-4">
+          <h2 id="selected-projects" class="font-serif text-3xl">
+            Selected projects
+          </h2>
+          <a href="/projects" class="font-mono text-xs text-muted transition-colors hover:text-accent">
+            All projects →
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredProjects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

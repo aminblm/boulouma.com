@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+
+import ProjectCard from '@/components/ProjectCard.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
+);
+---
+
+<BaseLayout
+  title="Projects"
+  description="Things built, with notes on how and why."
+>
+  <div class="mx-auto max-w-5xl px-6 pt-16 pb-20">
+    <header class="max-w-2xl border-b border-border pb-10">
+      <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted">Projects</p>
+      <h1 class="mt-4 font-serif text-5xl leading-[1.05] tracking-tight">Things I've built.</h1>
+      <p class="mt-4 text-lg leading-relaxed text-muted">
+        Each one has a short write-up: the problem, the shape of the solution, and what I'd do
+        differently.
+      </p>
+    </header>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </div>
+</BaseLayout>

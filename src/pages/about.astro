@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/site';
+---
+
+<BaseLayout
+  title="About"
+  description="Amin Boulouma writes about AI, software development, and design."
+  image="/og/about.png"
+>
+  <div class="mx-auto max-w-5xl px-6 pt-16 pb-20">
+    <header class="max-w-2xl border-b border-border pb-10">
+      <p class="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted">About</p>
+      <h1 class="mt-4 font-serif text-5xl leading-[1.05] tracking-tight">
+        I'm Amin. I build and write about AI, software, and design.
+      </h1>
+    </header>
+
+    <div class="prose mt-10 max-w-3xl">
+      <p>
+        Most software sits in the seam between three disciplines that rarely talk to each other:
+        the model that produces an answer, the system that ships it, and the interface that asks
+        for the question. I work in that seam, and this site is where I write down what holds up.
+      </p>
+
+      <h2>What you'll find here</h2>
+
+      <p>
+        Long-form field guides, not link roundups. The pieces on this site tend to start as notes
+        to myself — a workshop that needed to exist, a problem that took a week to understand —
+        and get shaped until someone else can follow them end to end. Every guide is written to
+        still be useful in a year, which mostly means avoiding whatever framework shipped last
+        Tuesday.
+      </p>
+
+      <h2>How I work</h2>
+
+      <p>
+        Static first, boring by default. The best infrastructure is the infrastructure that
+        isn't there: pages that are HTML before they are JavaScript, content that lives in
+        version control where it can be reviewed, and dependencies that earn their place. That
+        philosophy built this site as much as it describes it.
+      </p>
+
+      <h2>Get in touch</h2>
+
+      <p>
+        If a piece here was useful, wrong, or made you want to build something — email is the
+        quickest way to reach me. I read everything, and I reply to most of it.
+      </p>
+
+      <p>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,98 @@
+---
+title: "Ship a Site in a Weekend, Keep It for Years"
+subtitle: "Static first, interactive exactly where it pays, and nothing to patch on a Sunday."
+description: "How a content site should be built: content in version control, React islands only where they earn their place, no backend to maintain, and a deploy that costs nothing."
+publishedAt: 2026-12-20
+tags: ["Astro", "Workflow"]
+featured: true
+lang: en
+---
+
+Most personal sites are abandoned not because the author stopped caring, but because the
+site became a second job. A framework upgrade breaks the build, a dependency gets a security
+advisory, a hosting bill arrives for a server rendering text nobody is reading at 3 a.m.
+
+The fix is not discipline. It's architecture: build something with so little running that
+there is nothing to rot.
+
+## Boring is a feature
+
+A static site is HTML, CSS, and a little JavaScript, generated at build time and served from
+a CDN. No database, no server process, no session, no runtime. When you're not editing it,
+it costs nothing to run and nothing to maintain. The best part is that "static" does not
+mean "plain": with the right generator you still write React components where they matter.
+
+That generator, here, is Astro. It renders pages to HTML by default and lets you drop in
+React **islands** — isolated interactive components — only where a page needs one.
+
+<Callout type="tip">
+  Ask of every page: "what here genuinely needs to run in the browser?" Usually the answer is
+  the theme toggle, the mobile menu, and maybe the table of contents. Everything else is
+  content, and content is HTML.
+</Callout>
+
+## Put the content in Git
+
+No CMS, no database. Posts are files with frontmatter, validated against a schema at build
+time, reviewed in pull requests like code — because they *are* the product.
+
+<Steps title="A content model that keeps you honest">
+
+1. Create a content collection with a loader and a schema. Required fields are a feature: a
+   post missing its description fails the build instead of shipping half-finished.
+2. Keep each post as one file: `title`, `description`, `publishedAt`, `tags`, `draft`.
+   Markdown for plain writing, MDX when a post needs components like a callout or a numbered
+   step block.
+3. Render routes from the collection with `getStaticPaths`. Tags become their own generated
+   pages; drafts are excluded in production automatically.
+4. Self-review in the pull request diff, then merge. The merge is the publish.
+
+</Steps>
+
+## Islands, not an app
+
+Here is the honest accounting for this site: the theme toggle, the mobile navigation sheet,
+the table of contents on posts, and a plain script that adds a copy button to code blocks.
+That's it. Everything else — every list, every card, every tag, every headline — is HTML
+rendered at build time, with no JavaScript attached.
+
+That isn't a limitation of the approach; it's the reason the pages load before you've
+finished blinking. A blog does not need a client-side router. A tag list does not need a
+virtual DOM. Interactivity is a budget, and spending it only on the four things above means
+the budget is never exhausted.
+
+## No backend means no maintenance
+
+With no server, the list of things that can break at 3 a.m. is short: your domain, your CDN,
+and the last build you deployed. No database migrations, no cold starts, no API keys sitting
+in environment variables, no auth provider to keep in sync.
+
+Even the contact form is a `mailto:` link. It is not glamorous, but it has no spam surface,
+no third-party form account, and no rate limit. When there's a real reason for an inbound
+form, a serverless function with a mail API is a fine upgrade — add it when the reason
+exists, not before.
+
+## Deploy in one connection
+
+Hosting is a git push away: connect the repository to Cloudflare Pages, tell it the build
+command and output directory, and every push to `main` publishes.
+
+<Steps title="Launch checklist">
+
+1. Build command `pnpm build`, output directory `dist`, Node version pinned by
+   `.node-version`.
+2. Add the custom domain and make `www` redirect to the apex.
+3. Serve fingerprinted assets with immutable caching and add a few security headers via a
+   `_headers` file — both are static text, no server code.
+4. Submit the sitemap, then add cookieless analytics after launch so build-time noise doesn't
+   pollute your first numbers.
+
+</Steps>
+
+## What this buys you
+
+The site you're reading was assembled from a schema, a handful of components, and six
+Markdown files. It has no server to keep alive, no database to back up, and no framework
+that needs a human every time the wind changes. It will keep working next year, and the
+year after, with nothing but occasional new posts — which is the only maintenance a
+personal site should ever need.

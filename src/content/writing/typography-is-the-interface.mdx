@@ -1,0 +1,98 @@
+---
+title: "Typography Is the Interface"
+subtitle: "Before layout, colour, or motion — the reader meets your type. Make it earn the next paragraph."
+description: "Measure, scale, and pairing: a practical typographic system for a reading-first site, built from three families and a handful of numbers that do the work."
+publishedAt: 2026-11-18
+tags: ["Design", "Typography"]
+featured: false
+lang: en
+---
+
+Ask someone what makes a site feel designed and they will say colour or animation. Open any
+page you love to read and the truth is simpler: the type has a comfortable measure, a clear
+hierarchy, and enough space that you never notice it working. Everything else is decoration
+on top of that.
+
+This is the typographic system this site uses, and the reasoning behind each number.
+
+## Measure comes before typeface
+
+The single most consequential decision is not which font — it is how many characters sit on
+a line. Below roughly 45 characters the eye jumps back too often and rhythm breaks. Above
+about 75 it loses the start of the next line. The comfortable band is **45–75 characters**,
+with a target near **65**.
+
+That number determines your font size. In a 680px column, 17px body text lands at roughly
+65 characters. A serif with a wider average glyph might need 16px or 18px to hit the same
+count. There is no universal "17px is best" — there is only the measure you choose, and the
+size that produces it for your typeface.
+
+## Three roles, three families
+
+A reading-first site needs three typographic voices, and no more:
+
+| Role | Family | Where it appears |
+| --- | --- | --- |
+| Display | Instrument Serif | Headings, post titles, pull quotes, the author's name |
+| Text | Geist Sans | Body copy, navigation, links, captions |
+| Meta | Geist Mono | Dates, tags, reading time, code, labels |
+
+The serif does the editorial work: it signals "this is written and meant to be read." The
+sans keeps long passages effortless at small sizes. The mono is the technical spine — the
+moment you see it, you know the text is metadata, code, or a label rather than prose. That
+third voice is what lets a technical publication feel technical without looking like a
+terminal.
+
+<Callout type="note">
+  Instrument Serif ships in one weight. That is a constraint, not a bug: you cannot bold it,
+  so emphasis has to come from size, space, and italics* — which is how headings should be
+  differentiated anyway.
+</Callout>
+
+## Line height is a function of measure
+
+Tight measure allows looser leading; loose measure needs tighter leading. For body text in
+the 65-character band, **1.7–1.75** reads comfortably. Headings are the opposite: large type
+has fewer characters per line and enough inherent air that **1.05–1.15** keeps the line from
+falling apart.
+
+The rule of thumb: the larger the type, the smaller the leading ratio. A 48px heading at
+line-height 1.75 looks like it's escaping from a grid. The same heading at 1.1 sits down.
+
+## Pairing without a mood board
+
+The pairing question — "do these fonts go together?" — answers itself if you assign roles
+instead of collecting fonts. One serif for display, one sans for reading, one mono for
+metadata. Each needs to be legible at its assigned size and to not fight the others in
+weight or width.
+
+There's also a practical filter: **is it free, and can I host it myself?** Paid foundries
+are not the only route to a distinctive site, and a self-hosted free family has a real
+advantage — see below.
+
+## Self-host, don't rent
+
+Every external font request is a render-blocking round trip to a third party, a privacy
+footnote, and a dependency that can change under you. Self-hosting through Fontsource gives
+you the same families as plain files served from your own domain:
+
+```
+@fontsource/instrument-serif   → 400
+@fontsource/geist-sans         → 400, 500
+@fontsource/geist-mono         → 400
+```
+
+Import only the weights you actually use. Three roles at roughly one to two weights each is
+under 150 KB, cached immutably forever, and no request ever leaves your origin.
+
+## Dark mode is a second design
+
+Inverting the palette is the lazy version. Pure black text on pure white becomes pure white
+on pure black, and the page glows. Instead: paper becomes a warm near-black (`#0C0C0B`), ink
+becomes a soft bone (`#EDEDE8`), and the accent shifts brighter (`#F97316`) because the
+same ember that reads well on paper is muddy on dark. Selection colours and code
+backgrounds need their own values too — both are surfaces, and surfaces have to be
+designed in both themes.
+
+None of this requires a designer's intuition. It requires deciding the numbers once, writing
+them down, and refusing to add a fourth font every time a new section appears.
