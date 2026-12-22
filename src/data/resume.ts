@@ -18,6 +18,7 @@ export interface Education {
   institution: string;
   location: string;
   date: string;
+  level: 'master' | 'bachelor' | 'baccalaureate';
   note?: string;
 }
 
@@ -126,18 +127,21 @@ export const EDUCATION: Education[] = [
     institution: 'TU WIEN',
     location: 'Vienna, Austria',
     date: 'January 2021',
+    level: 'master',
   },
   {
     degree: 'M. Sc. Eng. in Computer Science',
     institution: 'INSA LYON',
     location: 'Lyon, France',
     date: 'January 2019',
+    level: 'master',
   },
   {
     degree: 'B. Sc. in Mathematics & Engineering',
     institution: 'MU CASABLANCA',
     location: 'Casablanca, Morocco',
     date: 'January 2016',
+    level: 'bachelor',
     note: 'Ranked #1 in academic standing for two consecutive years',
   },
   {
@@ -145,6 +149,7 @@ export const EDUCATION: Education[] = [
     institution: 'MOHAMMEDIA',
     location: 'Morocco',
     date: 'January 2013',
+    level: 'baccalaureate',
   },
 ];
 

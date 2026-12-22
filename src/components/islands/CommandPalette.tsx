@@ -41,6 +41,7 @@ const SHORTCUTS = [
   ['g w', 'Go to writing'],
   ['g p', 'Go to projects'],
   ['g a', 'Go to about'],
+  ['g r', 'Go to resume'],
   ['t', 'Toggle the colour theme'],
   ['esc', 'Close a dialog'],
 ];
@@ -210,6 +211,7 @@ export default function CommandPalette({ items, email }: Props) {
           w: '/writing',
           p: '/projects',
           a: '/about',
+          r: '/resume',
         };
         const target = routes[event.key.toLowerCase()];
         if (target) {

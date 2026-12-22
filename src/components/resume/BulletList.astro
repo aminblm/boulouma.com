@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['space-y-2 text-sm leading-relaxed text-muted', className]}>
+  {
+    items.map((entry) => (
+      <li class="flex gap-2">
+        <span class="font-mono text-accent" aria-hidden="true">
+          -
+        </span>
+        <span>{entry}</span>
+      </li>
+    ))
+  }
+</ul>

@@ -19,7 +19,7 @@ const pages: Record<string, OgPage> = {
   about: { title: 'About', description: 'Amin Boulouma — AI, software development, and design.' },
   resume: {
     title: 'Resume',
-    description: 'Backend, data engineering and full-stack work, with 9+ years of experience.',
+    description: 'Backend, data engineering and full-stack work, with over 9 years of experience.',
   },
 };
 

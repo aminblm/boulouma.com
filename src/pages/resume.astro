@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 
+import BulletList from '@/components/resume/BulletList.astro';
+import Section from '@/components/resume/Section.astro';
 import { Badge } from '@/components/ui/badge';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
@@ -12,8 +14,10 @@ import {
   REFERENCES,
   SKILLS,
   SUMMARY,
-} from '@/data/cv';
+} from '@/data/resume';
 import { SITE } from '@/lib/site';
+
+const META = 'font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
@@ -43,9 +47,10 @@ const personJsonLd = {
     addressCountry: 'MA',
   },
   sameAs: CONTACT.links.map((link) => link.href),
-  alumniOf: EDUCATION.filter(
-    (entry) => entry.degree.startsWith('M.') || entry.degree.startsWith('B. Sc'),
-  ).map((entry) => ({ '@type': 'CollegeOrUniversity', name: entry.institution })),
+  alumniOf: EDUCATION.filter((entry) => entry.level !== 'baccalaureate').map((entry) => ({
+    '@type': 'CollegeOrUniversity',
+    name: entry.institution,
+  })),
   knowsAbout: [...new Set(SKILLS.flatMap((group) => group.items))],
 };
 
@@ -69,7 +74,7 @@ const projectsJsonLd = {
 
 <BaseLayout
   title="Resume"
-  description="Amin Boulouma — software engineer in Casablanca. Backend, data engineering and full-stack work, with 9+ years of experience."
+  description="Amin Boulouma — software engineer in Casablanca. Backend, data engineering and full-stack work, with over 9 years of experience."
   image="/og/resume.png"
   sections={sections}
 >
@@ -103,17 +108,11 @@ const projectsJsonLd = {
       </ul>
     </header>
 
-    <section id="summary" class="mt-10 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> summary
-      </h2>
+    <Section id="summary" title="summary" class="mt-10">
       <p class="mt-4 max-w-3xl leading-relaxed">{SUMMARY}</p>
-    </section>
+    </Section>
 
-    <section id="projects" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> current projects
-      </h2>
+    <Section id="projects" title="current projects" class="mt-12">
       <ul class="mt-5 grid gap-4 sm:grid-cols-2">
         {
           projects.map((project) => (
@@ -121,7 +120,7 @@ const projectsJsonLd = {
               class="spotlight rounded-md border border-border bg-card p-4 transition-colors hover:border-accent/60"
               data-spotlight
             >
-              <div class="flex items-center justify-between font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+              <div class={`flex items-center justify-between ${META}`}>
                 <span>{project.data.year}</span>
                 <span>{project.data.status}</span>
               </div>
@@ -144,21 +143,16 @@ const projectsJsonLd = {
           ))
         }
       </ul>
-    </section>
+    </Section>
 
-    <section id="experience" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> work experience
-      </h2>
+    <Section id="experience" title="work experience" class="mt-12">
       <ol class="mt-6 space-y-9">
         {
           EXPERIENCE.map((job) => (
             <li class="border-l border-border pl-5">
               <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 class="font-mono text-lg leading-tight">{job.role}</h3>
-                <p class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
-                  {job.period}
-                </p>
+                <p class={META}>{job.period}</p>
               </div>
               <p class="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-accent">
                 {job.company} · {job.location}
@@ -177,36 +171,28 @@ const projectsJsonLd = {
           ))
         }
       </ol>
-    </section>
+    </Section>
 
-    <section id="education" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> education
-      </h2>
+    <Section id="education" title="education" class="mt-12">
       <ul class="mt-6 space-y-5">
         {
           EDUCATION.map((entry) => (
             <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-4">
               <div>
                 <h3 class="font-mono text-base leading-tight">{entry.degree}</h3>
-                <p class="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+                <p class={`mt-1 ${META}`}>
                   {entry.institution} · {entry.location}
                 </p>
                 {entry.note && <p class="mt-1 text-sm text-muted">{entry.note}</p>}
               </div>
-              <p class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
-                {entry.date}
-              </p>
+              <p class={META}>{entry.date}</p>
             </li>
           ))
         }
       </ul>
-    </section>
+    </Section>
 
-    <section id="skills" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> skills
-      </h2>
+    <Section id="skills" title="skills" class="mt-12">
       <dl class="mt-6 grid gap-6 sm:grid-cols-2">
         {
           SKILLS.map((group) => (
@@ -225,30 +211,17 @@ const projectsJsonLd = {
           ))
         }
       </dl>
-    </section>
+    </Section>
 
-    <section id="publications" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> publications & academic distinctions
-      </h2>
-      <ul class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
-        {PUBLICATIONS.map((entry) => <li class="flex gap-2"><span class="font-mono text-accent">-</span><span>{entry}</span></li>)}
-      </ul>
-    </section>
+    <Section id="publications" title="publications & academic distinctions" class="mt-12">
+      <BulletList items={PUBLICATIONS} class="mt-5" />
+    </Section>
 
-    <section id="awards" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> awards & hackathons
-      </h2>
-      <ul class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
-        {AWARDS.map((entry) => <li class="flex gap-2"><span class="font-mono text-accent">-</span><span>{entry}</span></li>)}
-      </ul>
-    </section>
+    <Section id="awards" title="awards & hackathons" class="mt-12">
+      <BulletList items={AWARDS} class="mt-5" />
+    </Section>
 
-    <section id="references" class="mt-12 scroll-mt-24">
-      <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-        <span class="text-gradient">##</span> references
-      </h2>
+    <Section id="references" title="references" class="mt-12">
       <ul class="mt-5 grid gap-4 sm:grid-cols-2">
         {
           REFERENCES.map((reference) => (
@@ -256,13 +229,13 @@ const projectsJsonLd = {
               <blockquote class="font-serif text-lg leading-snug text-foreground">
                 “{reference.quote}”
               </blockquote>
-              <p class="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted">
+              <p class={`mt-2 ${META}`}>
                 {reference.name} · {reference.title}
               </p>
             </li>
           ))
         }
       </ul>
-    </section>
+    </Section>
   </div>
 </BaseLayout>
