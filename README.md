@@ -20,12 +20,12 @@ Static site built with [Astro](https://astro.build) and React islands, styled wi
 ## Commands
 
 ```bash
-pnpm install       # install dependencies
-pnpm dev           # local dev server
-pnpm build         # production build to dist/
-pnpm preview       # preview the production build
-pnpm check         # astro check (types + templates)
-pnpm test          # vitest run
+npm install        # install dependencies
+npm run dev        # local dev server (http://localhost:4321)
+npm run build      # production build to dist/
+npm run preview    # preview the production build
+npm run check      # astro check (types + templates)
+npm test           # vitest run
 ```
 
 ## Structure
@@ -74,9 +74,9 @@ Projects live in `src/content/projects/` and use the schema in `src/content.conf
 
 Cloudflare Pages, connected to this repository:
 
-- Build command: `pnpm build`
+- Build command: `npm run build`
 - Output directory: `dist`
-- Node version: pinned by `.node-version`
+- Node version: pinned by `.node-version` (set `NODE_VERSION=22.20.0` if the build image ignores it)
 
 `public/_headers` sets immutable caching for `/_astro/*` and baseline security headers.
 

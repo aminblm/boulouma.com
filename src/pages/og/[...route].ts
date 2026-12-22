@@ -43,8 +43,13 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     padding: 76,
     fonts: ['./src/assets/fonts/InstrumentSerif-Regular.ttf'],
     font: {
-      title: { families: ['Instrument Serif'], color: [17, 17, 16], size: 66, weight: 400 },
-      description: { families: ['Instrument Serif'], color: [107, 107, 102], size: 34, weight: 400 },
+      title: { families: ['Instrument Serif'], color: [17, 17, 16], size: 66, weight: 'Normal' },
+      description: {
+        families: ['Instrument Serif'],
+        color: [107, 107, 102],
+        size: 34,
+        weight: 'Normal',
+      },
     },
   }),
 });

@@ -38,7 +38,7 @@ const minutes = readingTime(post.body ?? '');
         {post.data.tags.map((tag) => (
           <li>
             <a href={`/writing/tag/${tagSlug(tag)}`} class="block">
-              <Badge variant="outline" class="transition-colors hover:border-accent hover:text-accent">
+              <Badge variant="outline" className="transition-colors hover:border-accent hover:text-accent">
                 {tag}
               </Badge>
             </a>
